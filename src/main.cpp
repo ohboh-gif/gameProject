@@ -1,42 +1,64 @@
 #include <SDL2/SDL.h>
-#include <iostream>
+#include <SDL2/SDL_image.h>
+#include <string>
+
+// Pick PNG resolution based on window width
+std::string pickResolution(int windowWidth) {
+    if (windowWidth < 800) return "1x";
+    if (windowWidth < 1600) return "2x";
+    return "4x";
+}
+
+// Load texture from assets folder
+SDL_Texture* loadTexture(SDL_Renderer* renderer, const std::string& basePath, 
+                         const std::string& assetName, const std::string& frameName, int windowWidth) {
+    std::string res = pickResolution(windowWidth);
+    std::string fullPath = basePath + "/" + assetName + "/" + frameName + "_" + res + ".png";
+
+    SDL_Surface* surface = IMG_Load(fullPath.c_str());
+    if (!surface) return nullptr;
+
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+    SDL_FreeSurface(surface);
+    return texture;
+}
 
 int main() {
-    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
-        std::cout << "SDL_Init Error: " << SDL_GetError() << std::endl;
-        return 1;
-    }
+    SDL_Init(SDL_INIT_VIDEO);
+    IMG_Init(IMG_INIT_PNG);
 
-    SDL_Window *win = SDL_CreateWindow("SDL2 Starter", 100, 100, 800, 600, SDL_WINDOW_SHOWN);
-    if (!win) {
-        std::cout << "SDL_CreateWindow Error: " << SDL_GetError() << std::endl;
-        SDL_Quit();
-        return 1;
-    }
+    int winW = 1280, winH = 720;
+    SDL_Window* window = SDL_CreateWindow("MyGame",
+        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+        winW, winH, SDL_WINDOW_SHOWN);
 
-    SDL_Renderer *ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-    if (!ren) {
-        std::cout << "SDL_CreateRenderer Error: " << SDL_GetError() << std::endl;
-        SDL_DestroyWindow(win);
-        SDL_Quit();
-        return 1;
-    }
+    SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+
+    // Load example player walk frame
+    SDL_Texture* playerFrame = loadTexture(renderer, "assets/png", "player", "walk_000", winW);
 
     bool running = true;
     SDL_Event e;
-
     while (running) {
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_QUIT) running = false;
         }
 
-        SDL_SetRenderDrawColor(ren, 0, 0, 255, 255); // Blue background
-        SDL_RenderClear(ren);
-        SDL_RenderPresent(ren);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        SDL_RenderClear(renderer);
+
+        if (playerFrame) {
+            SDL_Rect dst = {100, 100, 200, 200}; // manual scaling if needed
+            SDL_RenderCopy(renderer, playerFrame, nullptr, &dst);
+        }
+
+        SDL_RenderPresent(renderer);
     }
 
-    SDL_DestroyRenderer(ren);
-    SDL_DestroyWindow(win);
+    SDL_DestroyTexture(playerFrame);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    IMG_Quit();
     SDL_Quit();
     return 0;
 }
