@@ -2,6 +2,21 @@
 #include <SDL2/SDL_image.h>
 #include <string>
 #include "mangement.h"
+#include "game.h"
+
+Game::Game(){
+	eventloop();
+}
+Game::~Game(){
+    SDL_DestroyTexture(playerFrame);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    IMG_Quit();
+    SDL_Quit();
+
+}
+
+
 // Pick PNG resolution based on window width
 std::string pickResolution(int windowWidth) {
     if (windowWidth < 800) return "1x";
@@ -23,7 +38,7 @@ SDL_Texture* loadTexture(SDL_Renderer* renderer, const std::string& basePath,
     return texture;
 }
 
-int main() {
+int eventloop() {
     SDL_Init(SDL_INIT_VIDEO);
     IMG_Init(IMG_INIT_PNG);
 
@@ -53,12 +68,8 @@ int main() {
         }
 
         SDL_RenderPresent(renderer);
-    }
+	}
 
-    SDL_DestroyTexture(playerFrame);
-    SDL_DestroyRenderer(renderer);
-    SDL_DestroyWindow(window);
-    IMG_Quit();
-    SDL_Quit();
+
     return 0;
 }
