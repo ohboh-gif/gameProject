@@ -1,7 +1,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <string>
-
+#include "mangement.h"
 // Pick PNG resolution based on window width
 std::string pickResolution(int windowWidth) {
     if (windowWidth < 800) return "1x";
