@@ -1,0 +1,12 @@
+build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.exe
+*.log
+*.a
+*.o
+gameProject
+.vscode/
+smart_export.sh
